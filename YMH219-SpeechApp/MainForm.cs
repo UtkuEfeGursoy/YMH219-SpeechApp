@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Speech.Recognition;
 using System.Speech.Synthesis;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using YMH219_SpeechApp.Models;
 using YMH219_SpeechApp.Services;
@@ -17,7 +17,6 @@ public partial class MainForm : Form
 {
     private readonly TextToSpeechService _ttsService;
     private readonly SpeechToTextService _sttService;
-    private List<RecognizerInfo> _recognizers = new();
 
     public MainForm()
     {
@@ -43,24 +42,46 @@ public partial class MainForm : Form
         if (cmbSesler.Items.Count > 0) cmbSesler.SelectedIndex = 0;
         else { cmbSesler.Items.Add("(Yüklü TTS sesi bulunamadı)"); cmbSesler.SelectedIndex = 0; }
 
-        _recognizers = _sttService.GetInstalledRecognizers();
+        List<string> engines = _sttService.GetAvailableEngines();
         cmbTanimaDili.Items.Clear();
-        foreach (RecognizerInfo rec in _recognizers) cmbTanimaDili.Items.Add($"{rec.Culture.DisplayName} ({rec.Name})");
+        foreach (string eng in engines) cmbTanimaDili.Items.Add(eng);
         if (cmbTanimaDili.Items.Count > 0) cmbTanimaDili.SelectedIndex = 0;
-        else { cmbTanimaDili.Items.Add("(Yüklü konuşma tanıma paketi yok)"); cmbTanimaDili.SelectedIndex = 0; }
+        else { cmbTanimaDili.Items.Add("(Yüklü konuşma tanıma motoru yok)"); cmbTanimaDili.SelectedIndex = 0; }
 
         UpdateActiveIndicator();
 
         string[] args = Environment.GetCommandLineArgs();
         if (Array.Exists(args, a => a == "--demo-speak"))
         {
-            BeginInvoke(() =>
+            BeginInvoke(async () => await RunTurkishRoundtripDemoAsync());
+        }
+    }
+
+    private async Task RunTurkishRoundtripDemoAsync()
+    {
+        try
+        {
+            string demoPhrase = "Merhaba Utku, yerleşik Türkçe ses sentezleme ve çevrimdışı konuşma tanıma testi başarılı.";
+            rtbTtsMetin.Inner.Text = demoPhrase;
+            string tmpWav = Path.Combine(Path.GetTempPath(), $"tr_demo_{Guid.NewGuid():N}.wav");
+            string? selectedVoice = cmbSesler.SelectedItem?.ToString();
+
+            _ttsService.SynthesizeToWavFile(demoPhrase, selectedVoice, 0, 100, tmpWav);
+            List<RecognitionLogEntry> decoded = await Task.Run(() => _sttService.TranscribeWavFile(tmpWav));
+            try { File.Delete(tmpWav); } catch { }
+
+            rtbSttSonuc.Inner.Clear();
+            lstTanimaGecmisi.Items.Clear();
+            foreach (RecognitionLogEntry entry in decoded)
             {
-                rtbSttSonuc.Inner.Text = "Merhaba dünya, ses tanıma ve metin sentezleme modülleri doğrulandı.";
-                lstTanimaGecmisi.Items.Add("[16:40:12] (Güven: %94) Merhaba dünya");
-                lstTanimaGecmisi.Items.Add("[16:40:18] (Güven: %97) Ses tanıma ve metin sentezleme modülleri doğrulandı.");
-                BtnTtsBaslat_Click(this, EventArgs.Empty);
-            });
+                AppendRecognition(entry);
+            }
+
+            _ttsService.SpeakAsync(demoPhrase, selectedVoice, 0, 100);
+        }
+        catch (Exception ex)
+        {
+            SetTelemetry($"Demo uyarısı: {ex.Message}", AudioTheme.Amber);
         }
     }
 
@@ -80,7 +101,7 @@ public partial class MainForm : Form
 
             prgTtsOkuma.Value = 0;
             _ttsService.SpeakAsync(rtbTtsMetin.Inner.Text, selectedVoice, sldHiz.Value, sldSesSeviyesi.Value);
-            SetTelemetry("DECK A: Text-to-Speech seslendirmesi başlatıldı.", AudioTheme.Teal);
+            SetTelemetry($"DECK A: '{selectedVoice ?? "Varsayılan"}' ile Türkçe seslendirme başlatıldı.", AudioTheme.Teal);
         }
         catch (Exception ex)
         {
@@ -127,11 +148,11 @@ public partial class MainForm : Form
     {
         try
         {
-            RecognizerInfo? rec = _recognizers.Count > 0 && cmbTanimaDili.SelectedIndex >= 0
-                ? _recognizers[cmbTanimaDili.SelectedIndex]
-                : null;
-            _sttService.StartListening(rec);
-            SetTelemetry("DECK B: Mikrofon dinleniyor — konuşmanız metne dönüştürülüyor.", AudioTheme.Coral);
+            string? engine = cmbTanimaDili.SelectedItem?.ToString();
+            if (engine is not null && engine.StartsWith("(")) engine = null;
+
+            _sttService.StartListening(engine);
+            SetTelemetry("DECK B: Türkçe mikrofon dinleniyor (Vosk tr-TR) — konuşmanız anlık yazıya aktarılıyor.", AudioTheme.Coral);
         }
         catch (Exception ex)
         {
@@ -144,6 +165,41 @@ public partial class MainForm : Form
     {
         _sttService.StopListening();
         SetTelemetry("DECK B: Mikrofon dinlemesi durduruldu.", AudioTheme.TextMuted);
+    }
+
+    private async void BtnSttWavCevir_Click(object? sender, EventArgs e)
+    {
+        using OpenFileDialog dialog = new()
+        {
+            Title = "Türkçe Metne Dönüştürülecek .wav Dosyasını Seç",
+            Filter = "WAV Ses Dosyası (*.wav)|*.wav|Tüm Dosyalar (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        btnSttWavCevir.Enabled = false;
+        SetTelemetry($"DECK B: '{Path.GetFileName(dialog.FileName)}' yerleşik Türkçe Vosk modeli ile çözümleniyor...", AudioTheme.Coral);
+        try
+        {
+            List<RecognitionLogEntry> entries = await Task.Run(() => _sttService.TranscribeWavFile(dialog.FileName));
+            if (entries.Count == 0)
+            {
+                SetTelemetry("DECK B: Ses dosyasında konuşma tespit edilemedi.", AudioTheme.Amber);
+            }
+            else
+            {
+                foreach (RecognitionLogEntry entry in entries) AppendRecognition(entry);
+                SetTelemetry($"DECK B: Ses dosyası Türkçe metne çevrildi ({entries.Count} segment).", AudioTheme.Coral);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ses dosyası çözümlenemedi:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnSttWavCevir.Enabled = true;
+        }
     }
 
     private void BtnSttTemizle_Click(object? sender, EventArgs e)
@@ -196,7 +252,7 @@ public partial class MainForm : Form
         void Apply()
         {
             prgTtsOkuma.Value = pct;
-            SetTelemetry($"DECK A: Seslendiriliyor (%{pct}) — {charPos + charCount}/{total} karakter", AudioTheme.Teal);
+            SetTelemetry($"DECK A: Türkçe seslendiriliyor (%{pct}) — {Math.Min(total, charPos + charCount)}/{total} karakter", AudioTheme.Teal);
         }
         if (InvokeRequired) BeginInvoke(Apply);
         else Apply();
@@ -226,8 +282,8 @@ public partial class MainForm : Form
     private void SttService_SpeechHypothesized(string text)
     {
         if (IsDisposed) return;
-        if (InvokeRequired) BeginInvoke(() => SetTelemetry($"DECK B: Algılanıyor -> {text}", AudioTheme.Coral));
-        else SetTelemetry($"DECK B: Algılanıyor -> {text}", AudioTheme.Coral);
+        if (InvokeRequired) BeginInvoke(() => SetTelemetry($"DECK B (Canlı): {text}", AudioTheme.Coral));
+        else SetTelemetry($"DECK B (Canlı): {text}", AudioTheme.Coral);
     }
 
     private void UpdateActiveIndicator()
@@ -263,7 +319,7 @@ public partial class MainForm : Form
         {
             lblTtsBadge.BackColor = AudioTheme.TrackBg;
             lblTtsBadge.ForeColor = AudioTheme.TextDim;
-            lblTtsBadge.Text = "HAZIR";
+            lblTtsBadge.Text = "TÜRKÇE HAZIR";
         }
 
         if (listening)
@@ -276,7 +332,7 @@ public partial class MainForm : Form
         {
             lblSttBadge.BackColor = AudioTheme.TrackBg;
             lblSttBadge.ForeColor = AudioTheme.TextDim;
-            lblSttBadge.Text = "BEKLEMEDE";
+            lblSttBadge.Text = _sttService.HasBuiltInTurkishModel ? "VOSK TR HAZIR" : "BEKLEMEDE";
         }
     }
 

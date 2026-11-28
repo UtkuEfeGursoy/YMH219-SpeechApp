@@ -14,7 +14,6 @@ partial class MainForm
         base.Dispose(disposing);
     }
 
-    // Zero top bar: Two symmetric Mastering Studio Decks + thin bottom telemetry rail
     private TableLayoutPanel tlpDecks = null!;
     private Label lblTelemetry = null!;
 
@@ -48,6 +47,7 @@ partial class MainForm
     private Panel pnlSttButonlar = null!;
     private DeckButton btnSttBaslat = null!;
     private DeckButton btnSttDurdur = null!;
+    private DeckButton btnSttWavCevir = null!;
     private DeckButton btnSttTemizle = null!;
     private DeckButton btnSttKaydet = null!;
     private DeckRichPad rtbSttSonuc = null!;
@@ -87,6 +87,7 @@ partial class MainForm
         pnlSttButonlar = new Panel();
         btnSttBaslat = new DeckButton();
         btnSttDurdur = new DeckButton();
+        btnSttWavCevir = new DeckButton();
         btnSttTemizle = new DeckButton();
         btnSttKaydet = new DeckButton();
         rtbSttSonuc = new DeckRichPad();
@@ -144,12 +145,12 @@ partial class MainForm
         lblTtsTitle.Text = "DECK A // METİNDEN SESE (TTS)";
 
         lblTtsBadge.Location = new Point(390, 16);
-        lblTtsBadge.Size = new Size(110, 24);
+        lblTtsBadge.Size = new Size(116, 24);
         lblTtsBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
         lblTtsBadge.BackColor = AudioTheme.TealSoft;
         lblTtsBadge.ForeColor = Color.FromArgb(153, 246, 228);
         lblTtsBadge.TextAlign = ContentAlignment.MiddleCenter;
-        lblTtsBadge.Text = "HAZIR";
+        lblTtsBadge.Text = "TÜRKÇE HAZIR";
 
         waveTts.Location = new Point(18, 46);
         waveTts.Size = new Size(482, 28);
@@ -199,7 +200,7 @@ partial class MainForm
         rtbTtsMetin.Location = new Point(18, 156);
         rtbTtsMetin.Size = new Size(482, 390);
         rtbTtsMetin.FocusColor = AudioTheme.Teal;
-        rtbTtsMetin.Inner.Text = "Merhaba, bu uygulama Nesne Tabanlı Programlama dersi için geliştirilmiş çift kanallı ses sentezleme ve konuşma tanıma konsoludur.";
+        rtbTtsMetin.Inner.Text = "Merhaba, bu uygulama Nesne Tabanlı Programlama dersi için geliştirilmiş yerleşik Türkçe okuma ve konuşma tanıma konsoludur.";
 
         prgTtsOkuma.Location = new Point(18, 560);
         prgTtsOkuma.Size = new Size(482, 8);
@@ -286,12 +287,12 @@ partial class MainForm
         lblSttTitle.Text = "DECK B // KONUŞMADAN METNE (STT)";
 
         lblSttBadge.Location = new Point(390, 16);
-        lblSttBadge.Size = new Size(110, 24);
+        lblSttBadge.Size = new Size(124, 24);
         lblSttBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
         lblSttBadge.BackColor = AudioTheme.TrackBg;
         lblSttBadge.ForeColor = AudioTheme.TextDim;
         lblSttBadge.TextAlign = ContentAlignment.MiddleCenter;
-        lblSttBadge.Text = "BEKLEMEDE";
+        lblSttBadge.Text = "TÜRKÇE HAZIR";
 
         waveStt.Location = new Point(18, 46);
         waveStt.Size = new Size(482, 28);
@@ -301,7 +302,7 @@ partial class MainForm
         lblTanimaDili.Size = new Size(92, 22);
         lblTanimaDili.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblTanimaDili.ForeColor = AudioTheme.TextDim;
-        lblTanimaDili.Text = "Tanıma Dili";
+        lblTanimaDili.Text = "Tanıma Motoru";
 
         cmbTanimaDili.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbTanimaDili.BackColor = AudioTheme.PadBg;
@@ -311,36 +312,43 @@ partial class MainForm
         cmbTanimaDili.Font = new Font("Segoe UI", 9F);
 
         pnlSttButonlar.Location = new Point(18, 118);
-        pnlSttButonlar.Size = new Size(482, 38);
+        pnlSttButonlar.Size = new Size(512, 38);
         pnlSttButonlar.BackColor = AudioTheme.DeckBg;
-        pnlSttButonlar.Controls.AddRange(new Control[] { btnSttBaslat, btnSttDurdur, btnSttTemizle, btnSttKaydet });
+        pnlSttButonlar.Controls.AddRange(new Control[] { btnSttBaslat, btnSttDurdur, btnSttWavCevir, btnSttTemizle, btnSttKaydet });
 
         btnSttBaslat.Variant = DeckBtnVariant.Coral;
         btnSttBaslat.Glyph = DeckBtnGlyph.Mic;
         btnSttBaslat.Location = new Point(0, 1);
-        btnSttBaslat.Size = new Size(156, 36);
-        btnSttBaslat.Text = "Dinlemeyi Başlat";
+        btnSttBaslat.Size = new Size(92, 36);
+        btnSttBaslat.Text = "Dinle";
         btnSttBaslat.Click += BtnSttBaslat_Click;
 
         btnSttDurdur.Variant = DeckBtnVariant.Rose;
         btnSttDurdur.Glyph = DeckBtnGlyph.Stop;
-        btnSttDurdur.Location = new Point(162, 1);
-        btnSttDurdur.Size = new Size(92, 36);
+        btnSttDurdur.Location = new Point(98, 1);
+        btnSttDurdur.Size = new Size(86, 36);
         btnSttDurdur.Enabled = false;
         btnSttDurdur.Text = "Durdur";
         btnSttDurdur.Click += BtnSttDurdur_Click;
 
+        btnSttWavCevir.Variant = DeckBtnVariant.Secondary;
+        btnSttWavCevir.Glyph = DeckBtnGlyph.Folder;
+        btnSttWavCevir.Location = new Point(190, 1);
+        btnSttWavCevir.Size = new Size(112, 36);
+        btnSttWavCevir.Text = ".wav Çevir";
+        btnSttWavCevir.Click += BtnSttWavCevir_Click;
+
         btnSttTemizle.Variant = DeckBtnVariant.Ghost;
         btnSttTemizle.Glyph = DeckBtnGlyph.Trash;
-        btnSttTemizle.Location = new Point(260, 1);
-        btnSttTemizle.Size = new Size(96, 36);
-        btnSttTemizle.Text = "Temizle";
+        btnSttTemizle.Location = new Point(308, 1);
+        btnSttTemizle.Size = new Size(68, 36);
+        btnSttTemizle.Text = "Sil";
         btnSttTemizle.Click += BtnSttTemizle_Click;
 
-        btnSttKaydet.Variant = DeckBtnVariant.Secondary;
+        btnSttKaydet.Variant = DeckBtnVariant.Ghost;
         btnSttKaydet.Glyph = DeckBtnGlyph.Export;
-        btnSttKaydet.Location = new Point(362, 1);
-        btnSttKaydet.Size = new Size(120, 36);
+        btnSttKaydet.Location = new Point(382, 1);
+        btnSttKaydet.Size = new Size(108, 36);
         btnSttKaydet.Text = ".txt Kaydet";
         btnSttKaydet.Click += BtnSttKaydet_Click;
 
@@ -369,19 +377,19 @@ partial class MainForm
         lblTelemetry.Font = new Font("Consolas", 8.8F);
         lblTelemetry.Padding = new Padding(18, 0, 18, 4);
         lblTelemetry.TextAlign = ContentAlignment.MiddleLeft;
-        lblTelemetry.Text = "[SES KONSOLU HAZIR] System.Speech.Synthesis ve System.Speech.Recognition aktif.";
+        lblTelemetry.Text = "[TÜRKÇE SES MOTORLARI HAZIR] Yerleşik Türkçe Okuma (Tolga) ve Çevrimdışı Vosk tr-TR Tanıma aktif.";
 
         // MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = AudioTheme.ConsoleBg;
-        ClientSize = new Size(1120, 680);
-        MinimumSize = new Size(960, 560);
+        ClientSize = new Size(1160, 680);
+        MinimumSize = new Size(980, 560);
         Controls.Add(tlpDecks);
         Controls.Add(lblTelemetry);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "YMH 219 — Voice & Speech Mastering Console";
+        Text = "YMH 219 — Voice & Speech Mastering Console (Türkçe)";
         Load += MainForm_Load;
         FormClosing += MainForm_FormClosing;
 
