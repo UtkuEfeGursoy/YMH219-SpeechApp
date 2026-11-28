@@ -1,101 +1,54 @@
-<div align="center">
-
-# Dual-Deck Mastering Console — TTS & STT (`YMH219-SpeechApp`)
-
-**Ses donanımı konsollarından ilham alan çift güverteli koyu arayüzde Text-to-Speech sentezi ve mikrofon Speech-to-Text dikte.**
-
-[![.NET](https://img.shields.io/badge/.NET-8.0%20LTS-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
-[![NuGet](https://img.shields.io/badge/NuGet-System.Speech%208.0.0-14B8A6?style=flat-square)](#kullanılan-teknoloji-ve-nuget-paketleri)
-[![UI](https://img.shields.io/badge/UI-Dual--Deck%20Console-F97316?style=flat-square)](#tasarım-sistemi-ve-uiux-mimarisi)
-[![E2E](https://img.shields.io/badge/E2E%20Doğrulama-Geçti-10B981?style=flat-square)](#bilinen-sınırlamalar--geliştirme-notları)
-
-</div>
-
----
+# YMH219-SpeechApp — Speech-to-Text ve Text-to-Speech Uygulaması
 
 ## Proje Adı ve Kısa Açıklama
+**YMH219-SpeechApp**, Nesne Tabanlı Programlama (`YMH 219`) dersi kapsamında `System.Speech` kütüphanesi kullanılarak geliştirilmiş, yazılı metni seslendiren (Text-to-Speech) ve mikrofondan alınan konuşmayı metne dönüştüren (Speech-to-Text) çift yönlü bir Windows Forms uygulamasıdır.
 
-**YMH219-SpeechApp**, Nesne Tabanlı Programlama (`YMH 219`) dersi kapsamında geliştirilmiş, yazılı metinleri seslendiren (**Deck A — TTS**) ve mikrofondan alınan konuşmayı zaman damgalı metne dönüştüren (**Deck B — STT**) çift yönlü bir ses işleme uygulamasıdır.
-
-> [!NOTE]
-> **Stüdyo Güvertesi (Dual-Deck) Yaklaşımı:** Yatay üst banner yerine pencerenin tamamını iki eşit (%50 / %50) donanım modülü olarak bölen, Teal (`#14B8A6`) TTS ve Coral (`#F97316`) STT kimlikli koyu ses mastering konsolu tasarlandı.
-
----
+## Sınıf ve Mimari Yapı (OOP)
+| Sınıf | Konum | Sorumluluk |
+| :--- | :--- | :--- |
+| `TextToSpeechService` | `Services/TextToSpeechService.cs` | `SpeechSynthesizer` yönetimi, ses seçimi, hız/ses ayarı ve okuma ilerleme olayları |
+| `SpeechToTextService` | `Services/SpeechToTextService.cs` | `SpeechRecognitionEngine` ile mikrofon dinleme, tanıma olayları ve donanım/paket hata kontrolü |
+| `RecognitionLogEntry` | `Models/RecognitionLogEntry.cs` | Tanınan metin, güven yüzdesi ve zaman damgası modeli |
+| `AudioDeckControls` | `UI/AudioDeckControls.cs` | Çift kanallı konsol düzeni, `StudioSlider` kaydırıcıları ve `StudioWaveMeter` göstergesi |
 
 ## Kullanılan Teknoloji ve NuGet Paketleri
-
-| Katman | Teknoloji / Bileşen | Rolü |
-| :--- | :--- | :--- |
-| **Hedef Çatı** | `.NET 8.0 (LTS)` (`net8.0-windows`) | Geniş Visual Studio 2022+ desteği ve `System.Speech` API kararlılığı |
-| **Dil & Arayüz** | C# 12 + Windows Forms + `AudioDeckControls` | Özel GDI+ `DeckPanel`, `StudioSlider`, `StudioWaveMeter`, `DeckRichPad` |
-| **NuGet Paketi** | **`System.Speech` (`8.0.0`)** | `SpeechSynthesizer` (TTS) ve `SpeechRecognitionEngine` (STT) altyapısı |
-
----
+- **Dil ve Çatı:** C# 12 / `.NET 8.0` (`net8.0-windows`, Windows Forms)
+- **NuGet Paketi:** `System.Speech` (`8.0.0`)
 
 ## Kurulum ve Çalıştırma Adımları
+### Visual Studio 2022+ ile Çalıştırma
+1. Depoyu klonlayın: `git clone https://github.com/UtkuEfeGursoy/YMH219-SpeechApp.git`
+2. `YMH219-SpeechApp.sln` dosyasını açın; `System.Speech` paketi geri yüklendikten sonra `F5` ile çalıştırın.
 
-### 1. Visual Studio 2022+ ile Çalıştırma
-```bash
-git clone https://github.com/UtkuEfeGursoy/YMH219-SpeechApp.git
-```
-1. `YMH219-SpeechApp.sln` çözüm dosyasını Visual Studio'da açın.
-2. NuGet paketi (`System.Speech`) otomatik geri yüklendikten sonra **`F5`** ile başlatın.
-
-### 2. .NET CLI ile Çalıştırma
+### .NET CLI ile Çalıştırma
 ```bash
 cd YMH219-SpeechApp
 dotnet run --project YMH219-SpeechApp/YMH219-SpeechApp.csproj
 ```
 
----
-
 ## Uygulamanın Temel Özellikleri
+- **Text-to-Speech (TTS):** Metin alanındaki veya `.txt Aç` ile yüklenen metni sesli okuma; `Sesli Oku`, `Duraklat / Devam Et`, `Durdur`, ses seçimi, hız (`-10..+10`) / ses seviyesi (`0..100`) ayarı ve ilerleme yüzdesi.
+- **Speech-to-Text (STT):** Mikrofondan alınan konuşmayı metin alanına aktarma, zaman damgalı ve güven yüzdeli geçmiş listesi, `.txt Kaydet` ve `Temizle`.
+- **Aktif İşlem Göstergesi:** Hangi modülün çalıştığı kart üzerindeki durum rozeti, animasyonlu ses dalga çubuğu (`StudioWaveMeter`) ve alt durum satırıyla gösterilir.
+- **Hata Yönetimi:** Mikrofon veya konuşma tanıma paketi bulunamadığında kullanıcıya anlaşılır hata mesajı verilir.
 
-- **Deck A — Text-to-Speech Sentezleyici:** Kurulu TTS ses profili seçimi, özel `StudioSlider` ile okuma hızı (`-10..+10`) ve ses seviyesi (`0..100`) ayarı, `.txt Aç` yükleme, `Sesli Oku` / `Duraklat` / `Durdur` ve canlı okuma ilerleme çubuğu (`SpeakProgress`).
-- **Deck B — Speech-to-Text Dikte:** Yüklü Windows konuşma tanıma motorlarını listeleme, `Dinlemeyi Başlat` / `Durdur`, canlı dikte metni ve güven yüzdeli zaman damgalı geçmiş listesi (`[HH:mm:ss] (Güven: %XX)`), `.txt Kaydet`.
-- **Reaktif Dalga Göstergesi (`StudioWaveMeter`):** Hangi deck aktifse ilgili güvertede gerçek zamanlı 24 çubuklu ekolayzer animasyonu ve durum rozeti güncellenir.
-- **Güvenli Hata Yönetimi:** Mikrofon veya Windows konuşma tanıma dil paketi bulunamadığında çökmeden açıklayıcı Türkçe yönlendirme mesajı verir.
-
----
-
-## Tasarım Sistemi ve UI/UX Mimarisi
-
-| Tasarım Boyutu | Uygulanan Karar |
-| :--- | :--- |
-| **Yerleşim Geometrisi** | Üst barsız tam boy `TableLayoutPanel` (2 eşit sütun) + `28px` alt telemetri satırı |
-| **Renk Paleti** | Konsol Zemin `#11131A` · Güverte Yüzeyi `#191D28` · Deck A Teal `#14B8A6` · Deck B Coral `#F97316` |
-| **Özel Kontroller** | `StudioSlider` (koyu ray + parlak başlık), `StudioWaveMeter` ve odak çerçeveli `DeckRichPad` (`UI/AudioDeckControls.cs`) |
-
----
-
-## Son Güncelleme — Neler Değişti (v3.0)?
-
-- **Üst Bar Kaldırıldı:** Ortak başlık/altlık barları yerine koyu **Dual-Deck Audio Mastering** tasarımına geçildi.
-- **E2E Doğrulama & Başlık Yerleşimi:** Yüklü TTS/STT motor sorguları ve eksik tanıma paketi hata yönetimi doğrulandı; `Deck A` / `Deck B` başlık alanları genişletilerek kırpılma tamamen önlendi.
-
----
+## Arayüz Düzeni ve Yapılan İyileştirmeler
+- Önceki ortak üst bar kaldırılarak ekran **sol Deck A (TTS)** ve **sağ Deck B (STT)** olacak şekilde eşit iki panele ayrıldı; standart Win32 `TrackBar` yerine özel GDI+ `StudioSlider` ve `StudioWaveMeter` bileşenleri kullanıldı.
+- Kurulu TTS sesleri ve STT tanıma paketlerinin sorgulanması ile eksik paket hata yönetimi test edilerek doğrulandı; başlık taşmaları giderildi.
 
 ## Ekran Görüntüleri
 
-### 1. Dual-Deck Konsol — Boşta Durumu (Deck A Teal & Deck B Coral)
+### Ana Ekran (Boşta Durumu)
 ![Ana Ekran](docs/screenshot-1.png)
 
-### 2. Aktif TTS Seslendirme, Ekolayzer Dalgaları ve Zaman Damgalı Kayıtlar
+### Aktif TTS Seslendirme, Ses Dalga Göstergesi ve Tanıma Kayıtları
 ![Aktif Seslendirme Ekranı](docs/screenshot-2.png)
 
----
-
 ## Bilinen Sınırlamalar / Geliştirme Notları
-
-- **Neden `.NET 8.0 (LTS)` Seçildi?** Farklı bilgisayarlarda ve Visual Studio 2022+ kurulumlarında uyumluluk sorunu yaşanmaması için uzun süreli destek (LTS) sürümü olan `.NET 8.0` hedeflenmiştir; `.NET 8` ve `.NET 10` dâhil güncel SDK'larla sorunsuz derlenir.
-- `System.Speech.Recognition` özelliği, Windows Ayarları > Konuşma altında yüklü konuşma tanıma dil paketlerine (`InstalledRecognizers`) ve aktif bir mikrofona bağlıdır.
-
----
+- Farklı bilgisayarlarda ve Visual Studio 2022+ sürümlerinde uyumluluk sorunu yaşanmaması için uzun süreli destek (LTS) sürümü olan `.NET 8.0` hedeflenmiştir; `.NET 8` ve `.NET 10` dâhil daha yeni SDK'larla sorunsuz derlenip çalışır.
+- `SpeechToTextService` işlevi Windows üzerinde yüklü konuşma tanıma dil paketlerine (`InstalledRecognizers`) ve bağlı bir mikrofona gereksinim duyar.
 
 ## Öğrenci Bilgileri
-
-| Alan | Bilgi |
-| :--- | :--- |
-| **Adı Soyadı** | Utku Efe Gürsoy |
-| **Öğrenci Numarası** | `250542005` |
-| **Ders** | Nesne Tabanlı Programlama (`YMH 219`) |
+- **Adı Soyadı:** Utku Efe Gürsoy
+- **Öğrenci Numarası:** 250542005
+- **Ders:** Nesne Tabanlı Programlama (`YMH 219`)
