@@ -16,6 +16,7 @@ public class TextToSpeechService : IDisposable
     public SynthesizerState State => _synthesizer.State;
 
     public event Action<SynthesizerState>? StateChanged;
+    public event Action<int, int>? SpeakProgress;
     public event Action<string>? ErrorOccurred;
 
     public TextToSpeechService()
@@ -23,6 +24,7 @@ public class TextToSpeechService : IDisposable
         _synthesizer = new SpeechSynthesizer();
         _synthesizer.SetOutputToDefaultAudioDevice();
         _synthesizer.StateChanged += (_, args) => StateChanged?.Invoke(args.State);
+        _synthesizer.SpeakProgress += (_, args) => SpeakProgress?.Invoke(args.CharacterPosition, args.CharacterCount);
     }
 
     public List<string> GetInstalledVoices()

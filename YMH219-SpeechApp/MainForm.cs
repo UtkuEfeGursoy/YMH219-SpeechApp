@@ -24,6 +24,7 @@ public partial class MainForm : Form
         _sttService = new SpeechToTextService();
 
         _ttsService.StateChanged += TtsService_StateChanged;
+        _ttsService.SpeakProgress += TtsService_SpeakProgress;
         _ttsService.ErrorOccurred += msg => ShowWarning(msg);
 
         _sttService.SpeechRecognized += SttService_SpeechRecognized;
@@ -34,49 +35,33 @@ public partial class MainForm : Form
 
     private void MainForm_Load(object? sender, EventArgs e)
     {
-        splitAna.SplitterDistance = splitAna.ClientSize.Width / 2;
+        Shown += (_, _) =>
+        {
+            int w = splitAna.ClientSize.Width;
+            if (w > 600) splitAna.SplitterDistance = w / 2;
+        };
 
         List<string> voices = _ttsService.GetInstalledVoices();
         cmbSesler.Items.Clear();
-        foreach (string v in voices)
-        {
-            cmbSesler.Items.Add(v);
-        }
-        if (cmbSesler.Items.Count > 0)
-        {
-            cmbSesler.SelectedIndex = 0;
-        }
-        else
-        {
-            cmbSesler.Items.Add("(Yüklü TTS sesi bulunamadı)");
-            cmbSesler.SelectedIndex = 0;
-        }
+        foreach (string v in voices) cmbSesler.Items.Add(v);
+        if (cmbSesler.Items.Count > 0) cmbSesler.SelectedIndex = 0;
+        else { cmbSesler.Items.Add("(Yüklü TTS sesi bulunamadı)"); cmbSesler.SelectedIndex = 0; }
 
         _recognizers = _sttService.GetInstalledRecognizers();
         cmbTanimaDili.Items.Clear();
-        foreach (RecognizerInfo rec in _recognizers)
-        {
-            cmbTanimaDili.Items.Add($"{rec.Culture.DisplayName} ({rec.Name})");
-        }
-        if (cmbTanimaDili.Items.Count > 0)
-        {
-            cmbTanimaDili.SelectedIndex = 0;
-        }
-        else
-        {
-            cmbTanimaDili.Items.Add("(Yüklü konuşma tanıma paketi yok)");
-            cmbTanimaDili.SelectedIndex = 0;
-        }
+        foreach (RecognizerInfo rec in _recognizers) cmbTanimaDili.Items.Add($"{rec.Culture.DisplayName} ({rec.Name})");
+        if (cmbTanimaDili.Items.Count > 0) cmbTanimaDili.SelectedIndex = 0;
+        else { cmbTanimaDili.Items.Add("(Yüklü konuşma tanıma paketi yok)"); cmbTanimaDili.SelectedIndex = 0; }
 
         UpdateActiveIndicator();
     }
 
     private void BtnTtsBaslat_Click(object? sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(rtbTtsMetin.Text))
+        if (string.IsNullOrWhiteSpace(rtbTtsMetin.Inner.Text))
         {
             MessageBox.Show("Okutulacak metni girin.", "Eksik Metin", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            rtbTtsMetin.Focus();
+            rtbTtsMetin.Inner.Focus();
             return;
         }
 
@@ -85,8 +70,8 @@ public partial class MainForm : Form
             string? selectedVoice = cmbSesler.SelectedItem?.ToString();
             if (selectedVoice is not null && selectedVoice.StartsWith("(")) selectedVoice = null;
 
-            _ttsService.SpeakAsync(rtbTtsMetin.Text, selectedVoice, trkHiz.Value, trkSesSeviyesi.Value);
-            lblDurum.Text = "Text-to-Speech seslendirmesi başlatıldı.";
+            _ttsService.SpeakAsync(rtbTtsMetin.Inner.Text, selectedVoice, sldHiz.Value, sldSesSeviyesi.Value);
+            footerBar.SetStatus("Text-to-Speech seslendirmesi başlatıldı.", null, StudioTheme.RoyalBlue);
         }
         catch (Exception ex)
         {
@@ -103,8 +88,29 @@ public partial class MainForm : Form
     private void BtnTtsDurdur_Click(object? sender, EventArgs e)
     {
         _ttsService.Stop();
-        lblDurum.Text = "Seslendirme durduruldu.";
+        footerBar.SetStatus("Seslendirme durduruldu.", "Hazır", StudioTheme.TextMuted);
         UpdateActiveIndicator();
+    }
+
+    private void BtnTtsYukle_Click(object? sender, EventArgs e)
+    {
+        using OpenFileDialog dialog = new()
+        {
+            Title = "Seslendirilecek Metin Dosyasını Seç",
+            Filter = "Metin Dosyası (*.txt)|*.txt|Tüm Dosyalar (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        try
+        {
+            rtbTtsMetin.Inner.Text = File.ReadAllText(dialog.FileName, Encoding.UTF8);
+            footerBar.SetStatus($"Metin dosyası yüklendi: {Path.GetFileName(dialog.FileName)}", null, StudioTheme.Emerald);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Dosya okunamadı:\n{ex.Message}", "Dosya Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void BtnSttBaslat_Click(object? sender, EventArgs e)
@@ -115,31 +121,31 @@ public partial class MainForm : Form
                 ? _recognizers[cmbTanimaDili.SelectedIndex]
                 : null;
             _sttService.StartListening(rec);
-            lblDurum.Text = "Mikrofon dinleniyor — konuşmanız metne dönüştürülüyor.";
+            footerBar.SetStatus("Mikrofon dinleniyor — konuşmanız metne dönüştürülüyor.", "Mikrofon Aktif", StudioTheme.Emerald);
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Mikrofon / Konuşma Servisi Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            lblDurum.Text = "Mikrofon veya konuşma servisi başlatılamadı.";
+            footerBar.SetStatus("Mikrofon veya konuşma servisi başlatılamadı.", "Uyarı", StudioTheme.Amber);
         }
     }
 
     private void BtnSttDurdur_Click(object? sender, EventArgs e)
     {
         _sttService.StopListening();
-        lblDurum.Text = "Mikrofon dinlemesi durduruldu.";
+        footerBar.SetStatus("Mikrofon dinlemesi durduruldu.", "Hazır", StudioTheme.TextMuted);
     }
 
     private void BtnSttTemizle_Click(object? sender, EventArgs e)
     {
-        rtbSttSonuc.Clear();
+        rtbSttSonuc.Inner.Clear();
         lstTanimaGecmisi.Items.Clear();
-        lblDurum.Text = "Konuşma tanıma alanı temizlendi.";
+        footerBar.SetStatus("Konuşma tanıma alanı temizlendi.", null, StudioTheme.RoyalBlue);
     }
 
     private void BtnSttKaydet_Click(object? sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(rtbSttSonuc.Text))
+        if (string.IsNullOrWhiteSpace(rtbSttSonuc.Inner.Text))
         {
             MessageBox.Show("Kaydedilecek dönüştürülmüş metin bulunmuyor.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
@@ -156,7 +162,7 @@ public partial class MainForm : Form
 
         try
         {
-            File.WriteAllText(dialog.FileName, rtbSttSonuc.Text, Encoding.UTF8);
+            File.WriteAllText(dialog.FileName, rtbSttSonuc.Inner.Text, Encoding.UTF8);
             MessageBox.Show("Metin .txt dosyasına kaydedildi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -168,33 +174,36 @@ public partial class MainForm : Form
     private void TtsService_StateChanged(SynthesizerState state)
     {
         if (IsDisposed) return;
-        if (InvokeRequired) { BeginInvoke(UpdateActiveIndicator); }
-        else { UpdateActiveIndicator(); }
+        if (InvokeRequired) BeginInvoke(UpdateActiveIndicator);
+        else UpdateActiveIndicator();
+    }
+
+    private void TtsService_SpeakProgress(int charPos, int charCount)
+    {
+        if (IsDisposed) return;
+        int total = Math.Max(1, rtbTtsMetin.Inner.TextLength);
+        int pct = Math.Clamp((int)Math.Round((charPos + charCount) * 100.0 / total), 0, 100);
+        if (InvokeRequired) BeginInvoke(() => footerBar.SetStatus($"Seslendiriliyor... (%{pct})", $"{charPos + charCount}/{total} karakter", StudioTheme.RoyalBlue));
+        else footerBar.SetStatus($"Seslendiriliyor... (%{pct})", $"{charPos + charCount}/{total} karakter", StudioTheme.RoyalBlue);
     }
 
     private void SttService_ListeningStateChanged(bool listening)
     {
         if (IsDisposed) return;
-        if (InvokeRequired) { BeginInvoke(UpdateActiveIndicator); }
-        else { UpdateActiveIndicator(); }
+        if (InvokeRequired) BeginInvoke(UpdateActiveIndicator);
+        else UpdateActiveIndicator();
     }
 
     private void SttService_SpeechRecognized(RecognitionLogEntry entry)
     {
         if (IsDisposed) return;
-        if (InvokeRequired)
-        {
-            BeginInvoke(() => AppendRecognition(entry));
-        }
-        else
-        {
-            AppendRecognition(entry);
-        }
+        if (InvokeRequired) BeginInvoke(() => AppendRecognition(entry));
+        else AppendRecognition(entry);
     }
 
     private void AppendRecognition(RecognitionLogEntry entry)
     {
-        rtbSttSonuc.AppendText($"{entry.Text} ");
+        rtbSttSonuc.Inner.AppendText($"{entry.Text} ");
         lstTanimaGecmisi.Items.Add(entry.ToString());
         lstTanimaGecmisi.TopIndex = Math.Max(0, lstTanimaGecmisi.Items.Count - 1);
     }
@@ -202,14 +211,8 @@ public partial class MainForm : Form
     private void SttService_SpeechHypothesized(string text)
     {
         if (IsDisposed) return;
-        if (InvokeRequired)
-        {
-            BeginInvoke(() => lblDurum.Text = $"Algılanıyor: {text}");
-        }
-        else
-        {
-            lblDurum.Text = $"Algılanıyor: {text}";
-        }
+        if (InvokeRequired) BeginInvoke(() => footerBar.SetStatus($"Algılanıyor: {text}", "Dinleniyor", StudioTheme.Emerald));
+        else footerBar.SetStatus($"Algılanıyor: {text}", "Dinleniyor", StudioTheme.Emerald);
     }
 
     private void UpdateActiveIndicator()
@@ -221,37 +224,29 @@ public partial class MainForm : Form
         btnTtsDuraklat.Enabled = speaking || paused;
         btnTtsDurdur.Enabled = speaking || paused;
         btnTtsDuraklat.Text = paused ? "Devam Et" : "Duraklat";
+        btnTtsDuraklat.Glyph = paused ? StudioGlyph.Play : StudioGlyph.Pause;
 
         btnSttBaslat.Enabled = !listening;
         btnSttDurdur.Enabled = listening;
 
+        waveTts.Active = speaking;
+        waveStt.Active = listening;
+
         if (listening)
         {
-            badgeAktifIslem.BadgeBackColor = AppleTheme.SystemGreenBg;
-            badgeAktifIslem.DotColor = AppleTheme.SystemGreenDot;
-            badgeAktifIslem.BadgeTextColor = AppleTheme.SystemGreen;
-            badgeAktifIslem.Text = "Aktif İşlem: Mikrofon Dinleniyor";
+            headerBar.SetBadge("Aktif İşlem: Mikrofon Dinleniyor", StudioTheme.EmeraldSoft, StudioTheme.EmeraldHover, StudioTheme.Emerald);
         }
         else if (speaking)
         {
-            badgeAktifIslem.BadgeBackColor = AppleTheme.SystemBlueBg;
-            badgeAktifIslem.DotColor = AppleTheme.SystemBlue;
-            badgeAktifIslem.BadgeTextColor = AppleTheme.SystemBlueHover;
-            badgeAktifIslem.Text = "Aktif İşlem: Metin Seslendiriliyor";
+            headerBar.SetBadge("Aktif İşlem: Metin Seslendiriliyor", StudioTheme.RoyalBlueSoft, StudioTheme.RoyalBlueHover, StudioTheme.RoyalBlue);
         }
         else if (paused)
         {
-            badgeAktifIslem.BadgeBackColor = AppleTheme.SystemOrangeBg;
-            badgeAktifIslem.DotColor = AppleTheme.SystemOrangeDot;
-            badgeAktifIslem.BadgeTextColor = AppleTheme.SystemOrange;
-            badgeAktifIslem.Text = "Aktif İşlem: Okuma Duraklatıldı";
+            headerBar.SetBadge("Aktif İşlem: Okuma Duraklatıldı", StudioTheme.AmberSoft, StudioTheme.Amber, StudioTheme.Amber);
         }
         else
         {
-            badgeAktifIslem.BadgeBackColor = AppleTheme.NeutralFill;
-            badgeAktifIslem.DotColor = AppleTheme.TextSecondary;
-            badgeAktifIslem.BadgeTextColor = AppleTheme.TextPrimary;
-            badgeAktifIslem.Text = "Aktif İşlem: Boşta";
+            headerBar.SetBadge("Aktif İşlem: Boşta", StudioTheme.NeutralFill, StudioTheme.TextSecondary, StudioTheme.TextMuted);
         }
     }
 
@@ -262,13 +257,13 @@ public partial class MainForm : Form
         {
             BeginInvoke(() =>
             {
-                lblDurum.Text = message;
+                footerBar.SetStatus(message, "Uyarı", StudioTheme.Amber);
                 MessageBox.Show(message, "Konuşma Servisi Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             });
         }
         else
         {
-            lblDurum.Text = message;
+            footerBar.SetStatus(message, "Uyarı", StudioTheme.Amber);
             MessageBox.Show(message, "Konuşma Servisi Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
