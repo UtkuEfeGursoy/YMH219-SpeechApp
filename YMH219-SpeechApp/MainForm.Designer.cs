@@ -14,14 +14,14 @@ partial class MainForm
         base.Dispose(disposing);
     }
 
-    private StudioHeaderBar headerBar = null!;
-    private StudioFooterBar footerBar = null!;
-    private Panel pnlWorkspace = null!;
-    private SplitContainer splitAna = null!;
+    // Zero top bar: Two symmetric Mastering Studio Decks + thin bottom telemetry rail
+    private TableLayoutPanel tlpDecks = null!;
+    private Label lblTelemetry = null!;
 
-    // Left TTS Card
-    private StudioCard cardTts = null!;
-    private Label lblTtsBaslik = null!;
+    // Left Deck: TTS Synthesizer (#14B8A6 Teal)
+    private DeckPanel deckTts = null!;
+    private Label lblTtsTitle = null!;
+    private Label lblTtsBadge = null!;
     private StudioWaveMeter waveTts = null!;
     private Label lblSesSecim = null!;
     private ComboBox cmbSesler = null!;
@@ -29,38 +29,39 @@ partial class MainForm
     private StudioSlider sldHiz = null!;
     private Label lblSesSeviyesi = null!;
     private StudioSlider sldSesSeviyesi = null!;
-    private StudioRichBox rtbTtsMetin = null!;
+    private DeckRichPad rtbTtsMetin = null!;
+    private ProgressBar prgTtsOkuma = null!;
     private Panel pnlTtsButonlar = null!;
-    private StudioButton btnTtsBaslat = null!;
-    private StudioButton btnTtsDuraklat = null!;
-    private StudioButton btnTtsDurdur = null!;
-    private StudioButton btnTtsYukle = null!;
-    private StudioButton btnTtsTemizle = null!;
+    private DeckButton btnTtsBaslat = null!;
+    private DeckButton btnTtsDuraklat = null!;
+    private DeckButton btnTtsDurdur = null!;
+    private DeckButton btnTtsYukle = null!;
+    private DeckButton btnTtsTemizle = null!;
 
-    // Right STT Card
-    private StudioCard cardStt = null!;
-    private Label lblSttBaslik = null!;
+    // Right Deck: STT Dictation (#F97316 Coral)
+    private DeckPanel deckStt = null!;
+    private Label lblSttTitle = null!;
+    private Label lblSttBadge = null!;
     private StudioWaveMeter waveStt = null!;
     private Label lblTanimaDili = null!;
     private ComboBox cmbTanimaDili = null!;
     private Panel pnlSttButonlar = null!;
-    private StudioButton btnSttBaslat = null!;
-    private StudioButton btnSttDurdur = null!;
-    private StudioButton btnSttTemizle = null!;
-    private StudioButton btnSttKaydet = null!;
-    private StudioRichBox rtbSttSonuc = null!;
+    private DeckButton btnSttBaslat = null!;
+    private DeckButton btnSttDurdur = null!;
+    private DeckButton btnSttTemizle = null!;
+    private DeckButton btnSttKaydet = null!;
+    private DeckRichPad rtbSttSonuc = null!;
     private Label lblGecmisBaslik = null!;
     private ListBox lstTanimaGecmisi = null!;
 
     private void InitializeComponent()
     {
-        headerBar = new StudioHeaderBar();
-        footerBar = new StudioFooterBar();
-        pnlWorkspace = new Panel();
-        splitAna = new SplitContainer();
+        tlpDecks = new TableLayoutPanel();
+        lblTelemetry = new Label();
 
-        cardTts = new StudioCard();
-        lblTtsBaslik = new Label();
+        deckTts = new DeckPanel();
+        lblTtsTitle = new Label();
+        lblTtsBadge = new Label();
         waveTts = new StudioWaveMeter();
         lblSesSecim = new Label();
         cmbSesler = new ComboBox();
@@ -68,301 +69,326 @@ partial class MainForm
         sldHiz = new StudioSlider();
         lblSesSeviyesi = new Label();
         sldSesSeviyesi = new StudioSlider();
-        rtbTtsMetin = new StudioRichBox();
+        rtbTtsMetin = new DeckRichPad();
+        prgTtsOkuma = new ProgressBar();
         pnlTtsButonlar = new Panel();
-        btnTtsBaslat = new StudioButton();
-        btnTtsDuraklat = new StudioButton();
-        btnTtsDurdur = new StudioButton();
-        btnTtsYukle = new StudioButton();
-        btnTtsTemizle = new StudioButton();
+        btnTtsBaslat = new DeckButton();
+        btnTtsDuraklat = new DeckButton();
+        btnTtsDurdur = new DeckButton();
+        btnTtsYukle = new DeckButton();
+        btnTtsTemizle = new DeckButton();
 
-        cardStt = new StudioCard();
-        lblSttBaslik = new Label();
+        deckStt = new DeckPanel();
+        lblSttTitle = new Label();
+        lblSttBadge = new Label();
         waveStt = new StudioWaveMeter();
         lblTanimaDili = new Label();
         cmbTanimaDili = new ComboBox();
         pnlSttButonlar = new Panel();
-        btnSttBaslat = new StudioButton();
-        btnSttDurdur = new StudioButton();
-        btnSttTemizle = new StudioButton();
-        btnSttKaydet = new StudioButton();
-        rtbSttSonuc = new StudioRichBox();
+        btnSttBaslat = new DeckButton();
+        btnSttDurdur = new DeckButton();
+        btnSttTemizle = new DeckButton();
+        btnSttKaydet = new DeckButton();
+        rtbSttSonuc = new DeckRichPad();
         lblGecmisBaslik = new Label();
         lstTanimaGecmisi = new ListBox();
 
-        pnlWorkspace.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)splitAna).BeginInit();
-        splitAna.Panel1.SuspendLayout();
-        splitAna.Panel2.SuspendLayout();
-        splitAna.SuspendLayout();
-        cardTts.SuspendLayout();
+        tlpDecks.SuspendLayout();
+        deckTts.SuspendLayout();
         pnlTtsButonlar.SuspendLayout();
-        cardStt.SuspendLayout();
+        deckStt.SuspendLayout();
         pnlSttButonlar.SuspendLayout();
         SuspendLayout();
 
-        // Hero Header
-        headerBar.IconKind = StudioIconKind.Voice;
-        headerBar.IconAccent = StudioTheme.Violet;
-        headerBar.Title = "Voice & Speech Studio";
-        headerBar.Subtitle = "Çift Yönlü Text-to-Speech Sentezi ve Mikrofon Speech-to-Text Dikte";
-        headerBar.BadgeText = "Aktif İşlem: Boşta";
+        tlpDecks.Dock = DockStyle.Fill;
+        tlpDecks.BackColor = AudioTheme.ConsoleBg;
+        tlpDecks.ColumnCount = 2;
+        tlpDecks.RowCount = 1;
+        tlpDecks.Padding = new Padding(14, 14, 14, 6);
+        tlpDecks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        tlpDecks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        tlpDecks.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tlpDecks.Controls.Add(deckTts, 0, 0);
+        tlpDecks.Controls.Add(deckStt, 1, 0);
 
-        // Workspace
-        pnlWorkspace.Dock = DockStyle.Fill;
-        pnlWorkspace.BackColor = StudioTheme.AppCanvas;
-        pnlWorkspace.Padding = new Padding(18, 14, 18, 14);
-        pnlWorkspace.Controls.Add(splitAna);
-
-        splitAna.Dock = DockStyle.Fill;
-        splitAna.BackColor = StudioTheme.AppCanvas;
-        splitAna.SplitterDistance = 540;
-        splitAna.SplitterWidth = 14;
-        splitAna.Panel1.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel2.BackColor = StudioTheme.AppCanvas;
-        splitAna.Panel1.Controls.Add(cardTts);
-        splitAna.Panel2.Controls.Add(cardStt);
-
-        // TTS Card (Left)
-        cardTts.Dock = DockStyle.Fill;
-        cardTts.Padding = new Padding(16);
-        cardTts.Controls.AddRange(new Control[]
+        // DECK A: TTS Synthesizer
+        deckTts.Dock = DockStyle.Fill;
+        deckTts.Margin = new Padding(4, 4, 8, 4);
+        deckTts.AccentColor = AudioTheme.Teal;
+        deckTts.Controls.AddRange(new Control[]
         {
-            lblTtsBaslik, waveTts, lblSesSecim, cmbSesler, lblHiz, sldHiz, lblSesSeviyesi, sldSesSeviyesi, rtbTtsMetin, pnlTtsButonlar
+            lblTtsTitle, lblTtsBadge, waveTts, lblSesSecim, cmbSesler,
+            lblHiz, sldHiz, lblSesSeviyesi, sldSesSeviyesi, rtbTtsMetin, prgTtsOkuma, pnlTtsButonlar
         });
-        cardTts.Resize += (_, _) =>
+        deckTts.Resize += (_, _) =>
         {
-            int w = Math.Max(300, cardTts.ClientSize.Width - 32);
-            waveTts.Left = 16 + w - waveTts.Width;
-            cmbSesler.Width = Math.Max(140, w - 104);
-            int sliderW = Math.Max(80, (w - 208) / 2);
+            int w = Math.Max(320, deckTts.ClientSize.Width - 36);
+            lblTtsBadge.Left = 18 + w - lblTtsBadge.Width;
+            waveTts.Width = w;
+            cmbSesler.Width = Math.Max(140, w - 102);
+            int sliderW = Math.Max(80, (w - 200) / 2);
             sldHiz.Width = sliderW;
             lblSesSeviyesi.Left = sldHiz.Right + 14;
-            sldSesSeviyesi.Left = lblSesSeviyesi.Right + 6;
-            sldSesSeviyesi.Width = Math.Max(80, 16 + w - sldSesSeviyesi.Left);
+            sldSesSeviyesi.Left = lblSesSeviyesi.Right + 4;
+            sldSesSeviyesi.Width = Math.Max(80, 18 + w - sldSesSeviyesi.Left);
             rtbTtsMetin.Width = w;
-            rtbTtsMetin.Height = Math.Max(120, pnlTtsButonlar.Top - rtbTtsMetin.Top - 8);
-            pnlTtsButonlar.BringToFront();
+            prgTtsOkuma.Width = w;
+            prgTtsOkuma.Top = pnlTtsButonlar.Top - 16;
+            rtbTtsMetin.Height = Math.Max(120, prgTtsOkuma.Top - rtbTtsMetin.Top - 10);
         };
 
-        lblTtsBaslik.Location = new Point(16, 16);
-        lblTtsBaslik.Size = new Size(320, 26);
-        lblTtsBaslik.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        lblTtsBaslik.ForeColor = StudioTheme.TextPrimary;
-        lblTtsBaslik.Text = "Text-to-Speech (Metinden Sese)";
+        lblTtsTitle.Location = new Point(18, 16);
+        lblTtsTitle.Size = new Size(355, 24);
+        lblTtsTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        lblTtsTitle.ForeColor = AudioTheme.TextBright;
+        lblTtsTitle.Text = "DECK A // METİNDEN SESE (TTS)";
 
-        waveTts.Location = new Point(360, 16);
-        waveTts.Size = new Size(140, 24);
-        waveTts.WaveColor = StudioTheme.RoyalBlue;
+        lblTtsBadge.Location = new Point(390, 16);
+        lblTtsBadge.Size = new Size(110, 24);
+        lblTtsBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        lblTtsBadge.BackColor = AudioTheme.TealSoft;
+        lblTtsBadge.ForeColor = Color.FromArgb(153, 246, 228);
+        lblTtsBadge.TextAlign = ContentAlignment.MiddleCenter;
+        lblTtsBadge.Text = "HAZIR";
 
-        lblSesSecim.Location = new Point(16, 54);
-        lblSesSecim.Size = new Size(96, 22);
-        lblSesSecim.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblSesSecim.ForeColor = StudioTheme.TextSecondary;
-        lblSesSecim.Text = "Ses Seçimi";
+        waveTts.Location = new Point(18, 46);
+        waveTts.Size = new Size(482, 28);
+        waveTts.WaveColor = AudioTheme.Teal;
+
+        lblSesSecim.Location = new Point(18, 86);
+        lblSesSecim.Size = new Size(92, 22);
+        lblSesSecim.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblSesSecim.ForeColor = AudioTheme.TextDim;
+        lblSesSecim.Text = "Ses Profili";
 
         cmbSesler.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbSesler.Location = new Point(116, 50);
+        cmbSesler.BackColor = AudioTheme.PadBg;
+        cmbSesler.ForeColor = AudioTheme.TextBright;
+        cmbSesler.Location = new Point(116, 82);
         cmbSesler.Size = new Size(384, 28);
-        cmbSesler.Font = new Font("Segoe UI", 9.5F);
+        cmbSesler.Font = new Font("Segoe UI", 9F);
 
-        lblHiz.Location = new Point(16, 92);
-        lblHiz.Size = new Size(88, 22);
-        lblHiz.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        lblHiz.ForeColor = StudioTheme.TextSecondary;
+        lblHiz.Location = new Point(18, 122);
+        lblHiz.Size = new Size(80, 22);
+        lblHiz.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+        lblHiz.ForeColor = AudioTheme.TextDim;
         lblHiz.Text = "Hız: 0";
 
-        sldHiz.Location = new Point(106, 89);
-        sldHiz.Size = new Size(134, 28);
+        sldHiz.Location = new Point(100, 119);
+        sldHiz.Size = new Size(140, 26);
         sldHiz.Minimum = -10;
         sldHiz.Maximum = 10;
         sldHiz.Value = 0;
-        sldHiz.FillColor = StudioTheme.RoyalBlue;
+        sldHiz.FillColor = AudioTheme.Teal;
         sldHiz.ValueChanged += (_, _) => lblHiz.Text = $"Hız: {sldHiz.Value}";
 
-        lblSesSeviyesi.Location = new Point(252, 92);
-        lblSesSeviyesi.Size = new Size(82, 22);
-        lblSesSeviyesi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        lblSesSeviyesi.ForeColor = StudioTheme.TextSecondary;
+        lblSesSeviyesi.Location = new Point(254, 122);
+        lblSesSeviyesi.Size = new Size(76, 22);
+        lblSesSeviyesi.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+        lblSesSeviyesi.ForeColor = AudioTheme.TextDim;
         lblSesSeviyesi.Text = "Ses: %100";
 
-        sldSesSeviyesi.Location = new Point(340, 89);
-        sldSesSeviyesi.Size = new Size(160, 28);
+        sldSesSeviyesi.Location = new Point(334, 119);
+        sldSesSeviyesi.Size = new Size(166, 26);
         sldSesSeviyesi.Minimum = 0;
         sldSesSeviyesi.Maximum = 100;
         sldSesSeviyesi.Value = 100;
-        sldSesSeviyesi.FillColor = StudioTheme.Violet;
+        sldSesSeviyesi.FillColor = AudioTheme.Teal;
         sldSesSeviyesi.ValueChanged += (_, _) => lblSesSeviyesi.Text = $"Ses: %{sldSesSeviyesi.Value}";
 
-        rtbTtsMetin.Location = new Point(16, 130);
-        rtbTtsMetin.Size = new Size(484, 370);
-        rtbTtsMetin.Inner.Text = "Merhaba, bu uygulama Nesne Tabanlı Programlama dersi için geliştirilmiş Text-to-Speech ve Speech-to-Text aracıdır.";
+        rtbTtsMetin.Location = new Point(18, 156);
+        rtbTtsMetin.Size = new Size(482, 390);
+        rtbTtsMetin.FocusColor = AudioTheme.Teal;
+        rtbTtsMetin.Inner.Text = "Merhaba, bu uygulama Nesne Tabanlı Programlama dersi için geliştirilmiş çift kanallı ses sentezleme ve konuşma tanıma konsoludur.";
+
+        prgTtsOkuma.Location = new Point(18, 560);
+        prgTtsOkuma.Size = new Size(482, 8);
+        prgTtsOkuma.Minimum = 0;
+        prgTtsOkuma.Maximum = 100;
 
         pnlTtsButonlar.Dock = DockStyle.Bottom;
-        pnlTtsButonlar.BackColor = StudioTheme.CardSurface;
-        pnlTtsButonlar.Height = 48;
-        pnlTtsButonlar.Padding = new Padding(0, 10, 0, 0);
+        pnlTtsButonlar.BackColor = AudioTheme.DeckBg;
+        pnlTtsButonlar.Height = 56;
+        pnlTtsButonlar.Padding = new Padding(18, 8, 18, 12);
         pnlTtsButonlar.Controls.AddRange(new Control[]
         {
             btnTtsBaslat, btnTtsDuraklat, btnTtsDurdur, btnTtsYukle, btnTtsTemizle
         });
 
-        btnTtsBaslat.Variant = StudioButtonVariant.Primary;
-        btnTtsBaslat.Glyph = StudioGlyph.Play;
-        btnTtsBaslat.Location = new Point(0, 10);
-        btnTtsBaslat.Size = new Size(106, 38);
+        btnTtsBaslat.Variant = DeckBtnVariant.Teal;
+        btnTtsBaslat.Glyph = DeckBtnGlyph.Play;
+        btnTtsBaslat.Location = new Point(18, 8);
+        btnTtsBaslat.Size = new Size(106, 36);
         btnTtsBaslat.Text = "Sesli Oku";
         btnTtsBaslat.Click += BtnTtsBaslat_Click;
 
-        btnTtsDuraklat.Variant = StudioButtonVariant.Secondary;
-        btnTtsDuraklat.Glyph = StudioGlyph.Pause;
-        btnTtsDuraklat.Location = new Point(112, 10);
-        btnTtsDuraklat.Size = new Size(102, 38);
+        btnTtsDuraklat.Variant = DeckBtnVariant.Secondary;
+        btnTtsDuraklat.Glyph = DeckBtnGlyph.Pause;
+        btnTtsDuraklat.Location = new Point(130, 8);
+        btnTtsDuraklat.Size = new Size(102, 36);
         btnTtsDuraklat.Enabled = false;
         btnTtsDuraklat.Text = "Duraklat";
         btnTtsDuraklat.Click += BtnTtsDuraklat_Click;
 
-        btnTtsDurdur.Variant = StudioButtonVariant.Destructive;
-        btnTtsDurdur.Glyph = StudioGlyph.Stop;
-        btnTtsDurdur.Location = new Point(220, 10);
-        btnTtsDurdur.Size = new Size(92, 38);
+        btnTtsDurdur.Variant = DeckBtnVariant.Rose;
+        btnTtsDurdur.Glyph = DeckBtnGlyph.Stop;
+        btnTtsDurdur.Location = new Point(238, 8);
+        btnTtsDurdur.Size = new Size(92, 36);
         btnTtsDurdur.Enabled = false;
         btnTtsDurdur.Text = "Durdur";
         btnTtsDurdur.Click += BtnTtsDurdur_Click;
 
-        btnTtsYukle.Variant = StudioButtonVariant.Ghost;
-        btnTtsYukle.Glyph = StudioGlyph.Folder;
-        btnTtsYukle.Location = new Point(318, 10);
-        btnTtsYukle.Size = new Size(92, 38);
+        btnTtsYukle.Variant = DeckBtnVariant.Ghost;
+        btnTtsYukle.Glyph = DeckBtnGlyph.Folder;
+        btnTtsYukle.Location = new Point(336, 8);
+        btnTtsYukle.Size = new Size(88, 36);
         btnTtsYukle.Text = ".txt Aç";
         btnTtsYukle.Click += BtnTtsYukle_Click;
 
-        btnTtsTemizle.Variant = StudioButtonVariant.Ghost;
-        btnTtsTemizle.Glyph = StudioGlyph.Trash;
-        btnTtsTemizle.Location = new Point(416, 10);
-        btnTtsTemizle.Size = new Size(80, 38);
+        btnTtsTemizle.Variant = DeckBtnVariant.Ghost;
+        btnTtsTemizle.Glyph = DeckBtnGlyph.Trash;
+        btnTtsTemizle.Location = new Point(430, 8);
+        btnTtsTemizle.Size = new Size(70, 36);
         btnTtsTemizle.Text = "Sil";
         btnTtsTemizle.Click += (_, _) => rtbTtsMetin.Inner.Clear();
 
-        // STT Card (Right)
-        cardStt.Dock = DockStyle.Fill;
-        cardStt.Padding = new Padding(16);
-        cardStt.Controls.AddRange(new Control[]
+        // DECK B: STT Dictation
+        deckStt.Dock = DockStyle.Fill;
+        deckStt.Margin = new Padding(8, 4, 4, 4);
+        deckStt.AccentColor = AudioTheme.Coral;
+        deckStt.Controls.AddRange(new Control[]
         {
-            lblSttBaslik, waveStt, lblTanimaDili, cmbTanimaDili, pnlSttButonlar, rtbSttSonuc, lblGecmisBaslik, lstTanimaGecmisi
+            lblSttTitle, lblSttBadge, waveStt, lblTanimaDili, cmbTanimaDili,
+            pnlSttButonlar, rtbSttSonuc, lblGecmisBaslik, lstTanimaGecmisi
         });
-        cardStt.Resize += (_, _) =>
+        deckStt.Resize += (_, _) =>
         {
-            int w = Math.Max(300, cardStt.ClientSize.Width - 32);
-            waveStt.Left = 16 + w - waveStt.Width;
-            cmbTanimaDili.Width = Math.Max(140, w - 104);
+            int w = Math.Max(320, deckStt.ClientSize.Width - 36);
+            lblSttBadge.Left = 18 + w - lblSttBadge.Width;
+            waveStt.Width = w;
+            cmbTanimaDili.Width = Math.Max(140, w - 102);
             pnlSttButonlar.Width = w;
             rtbSttSonuc.Width = w;
             lblGecmisBaslik.Width = w;
             lstTanimaGecmisi.Width = w;
-            int availH = Math.Max(220, cardStt.ClientSize.Height - 150);
+            int availH = Math.Max(220, deckStt.ClientSize.Height - 188);
             int topH = (int)(availH * 0.56f);
             rtbSttSonuc.Height = topH;
             lblGecmisBaslik.Top = rtbSttSonuc.Bottom + 10;
             lstTanimaGecmisi.Top = lblGecmisBaslik.Bottom + 4;
-            lstTanimaGecmisi.Height = Math.Max(60, cardStt.ClientSize.Height - lstTanimaGecmisi.Top - 14);
+            lstTanimaGecmisi.Height = Math.Max(60, deckStt.ClientSize.Height - lstTanimaGecmisi.Top - 16);
         };
 
-        lblSttBaslik.Location = new Point(16, 16);
-        lblSttBaslik.Size = new Size(320, 26);
-        lblSttBaslik.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        lblSttBaslik.ForeColor = StudioTheme.TextPrimary;
-        lblSttBaslik.Text = "Speech-to-Text (Konuşmadan Metne)";
+        lblSttTitle.Location = new Point(18, 16);
+        lblSttTitle.Size = new Size(355, 24);
+        lblSttTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        lblSttTitle.ForeColor = AudioTheme.TextBright;
+        lblSttTitle.Text = "DECK B // KONUŞMADAN METNE (STT)";
 
-        waveStt.Location = new Point(360, 16);
-        waveStt.Size = new Size(140, 24);
-        waveStt.WaveColor = StudioTheme.Emerald;
+        lblSttBadge.Location = new Point(390, 16);
+        lblSttBadge.Size = new Size(110, 24);
+        lblSttBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        lblSttBadge.BackColor = AudioTheme.TrackBg;
+        lblSttBadge.ForeColor = AudioTheme.TextDim;
+        lblSttBadge.TextAlign = ContentAlignment.MiddleCenter;
+        lblSttBadge.Text = "BEKLEMEDE";
 
-        lblTanimaDili.Location = new Point(16, 54);
-        lblTanimaDili.Size = new Size(96, 22);
-        lblTanimaDili.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblTanimaDili.ForeColor = StudioTheme.TextSecondary;
+        waveStt.Location = new Point(18, 46);
+        waveStt.Size = new Size(482, 28);
+        waveStt.WaveColor = AudioTheme.Coral;
+
+        lblTanimaDili.Location = new Point(18, 86);
+        lblTanimaDili.Size = new Size(92, 22);
+        lblTanimaDili.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblTanimaDili.ForeColor = AudioTheme.TextDim;
         lblTanimaDili.Text = "Tanıma Dili";
 
         cmbTanimaDili.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbTanimaDili.Location = new Point(116, 50);
+        cmbTanimaDili.BackColor = AudioTheme.PadBg;
+        cmbTanimaDili.ForeColor = AudioTheme.TextBright;
+        cmbTanimaDili.Location = new Point(116, 82);
         cmbTanimaDili.Size = new Size(384, 28);
-        cmbTanimaDili.Font = new Font("Segoe UI", 9.5F);
+        cmbTanimaDili.Font = new Font("Segoe UI", 9F);
 
-        pnlSttButonlar.Location = new Point(16, 86);
-        pnlSttButonlar.Size = new Size(484, 40);
-        pnlSttButonlar.BackColor = StudioTheme.CardSurface;
+        pnlSttButonlar.Location = new Point(18, 118);
+        pnlSttButonlar.Size = new Size(482, 38);
+        pnlSttButonlar.BackColor = AudioTheme.DeckBg;
         pnlSttButonlar.Controls.AddRange(new Control[] { btnSttBaslat, btnSttDurdur, btnSttTemizle, btnSttKaydet });
 
-        btnSttBaslat.Variant = StudioButtonVariant.Success;
-        btnSttBaslat.Glyph = StudioGlyph.Play;
+        btnSttBaslat.Variant = DeckBtnVariant.Coral;
+        btnSttBaslat.Glyph = DeckBtnGlyph.Mic;
         btnSttBaslat.Location = new Point(0, 1);
-        btnSttBaslat.Size = new Size(158, 38);
+        btnSttBaslat.Size = new Size(156, 36);
         btnSttBaslat.Text = "Dinlemeyi Başlat";
         btnSttBaslat.Click += BtnSttBaslat_Click;
 
-        btnSttDurdur.Variant = StudioButtonVariant.Destructive;
-        btnSttDurdur.Glyph = StudioGlyph.Stop;
-        btnSttDurdur.Location = new Point(164, 1);
-        btnSttDurdur.Size = new Size(96, 38);
+        btnSttDurdur.Variant = DeckBtnVariant.Rose;
+        btnSttDurdur.Glyph = DeckBtnGlyph.Stop;
+        btnSttDurdur.Location = new Point(162, 1);
+        btnSttDurdur.Size = new Size(92, 36);
         btnSttDurdur.Enabled = false;
         btnSttDurdur.Text = "Durdur";
         btnSttDurdur.Click += BtnSttDurdur_Click;
 
-        btnSttTemizle.Variant = StudioButtonVariant.Secondary;
-        btnSttTemizle.Glyph = StudioGlyph.Trash;
-        btnSttTemizle.Location = new Point(266, 1);
-        btnSttTemizle.Size = new Size(98, 38);
+        btnSttTemizle.Variant = DeckBtnVariant.Ghost;
+        btnSttTemizle.Glyph = DeckBtnGlyph.Trash;
+        btnSttTemizle.Location = new Point(260, 1);
+        btnSttTemizle.Size = new Size(96, 36);
         btnSttTemizle.Text = "Temizle";
         btnSttTemizle.Click += BtnSttTemizle_Click;
 
-        btnSttKaydet.Variant = StudioButtonVariant.Primary;
-        btnSttKaydet.Glyph = StudioGlyph.Export;
-        btnSttKaydet.Location = new Point(370, 1);
-        btnSttKaydet.Size = new Size(124, 38);
+        btnSttKaydet.Variant = DeckBtnVariant.Secondary;
+        btnSttKaydet.Glyph = DeckBtnGlyph.Export;
+        btnSttKaydet.Location = new Point(362, 1);
+        btnSttKaydet.Size = new Size(120, 36);
         btnSttKaydet.Text = ".txt Kaydet";
         btnSttKaydet.Click += BtnSttKaydet_Click;
 
-        rtbSttSonuc.Location = new Point(16, 134);
-        rtbSttSonuc.Size = new Size(484, 210);
+        rtbSttSonuc.Location = new Point(18, 164);
+        rtbSttSonuc.Size = new Size(482, 220);
+        rtbSttSonuc.FocusColor = AudioTheme.Coral;
 
-        lblGecmisBaslik.Location = new Point(16, 354);
-        lblGecmisBaslik.Size = new Size(484, 22);
-        lblGecmisBaslik.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        lblGecmisBaslik.ForeColor = StudioTheme.TextSecondary;
-        lblGecmisBaslik.Text = "Zaman Damgalı Tanıma Kayıtları";
+        lblGecmisBaslik.Location = new Point(18, 394);
+        lblGecmisBaslik.Size = new Size(482, 20);
+        lblGecmisBaslik.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblGecmisBaslik.ForeColor = AudioTheme.Coral;
+        lblGecmisBaslik.Text = "ZAMAN DAMGALI TANIMA KAYITLARI";
 
-        lstTanimaGecmisi.Location = new Point(16, 380);
-        lstTanimaGecmisi.Size = new Size(484, 150);
+        lstTanimaGecmisi.Location = new Point(18, 418);
+        lstTanimaGecmisi.Size = new Size(482, 190);
         lstTanimaGecmisi.BorderStyle = BorderStyle.FixedSingle;
-        lstTanimaGecmisi.BackColor = StudioTheme.InputSurface;
-        lstTanimaGecmisi.ForeColor = StudioTheme.TextPrimary;
+        lstTanimaGecmisi.BackColor = AudioTheme.PadBg;
+        lstTanimaGecmisi.ForeColor = AudioTheme.TextBright;
         lstTanimaGecmisi.Font = new Font("Consolas", 9F);
         lstTanimaGecmisi.IntegralHeight = false;
+
+        lblTelemetry.Dock = DockStyle.Bottom;
+        lblTelemetry.Height = 28;
+        lblTelemetry.BackColor = AudioTheme.ConsoleBg;
+        lblTelemetry.ForeColor = AudioTheme.TextMuted;
+        lblTelemetry.Font = new Font("Consolas", 8.8F);
+        lblTelemetry.Padding = new Padding(18, 0, 18, 4);
+        lblTelemetry.TextAlign = ContentAlignment.MiddleLeft;
+        lblTelemetry.Text = "[SES KONSOLU HAZIR] System.Speech.Synthesis ve System.Speech.Recognition aktif.";
 
         // MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = StudioTheme.AppCanvas;
-        ClientSize = new Size(1120, 690);
-        MinimumSize = new Size(980, 580);
-        Controls.Add(pnlWorkspace);
-        Controls.Add(footerBar);
-        Controls.Add(headerBar);
+        BackColor = AudioTheme.ConsoleBg;
+        ClientSize = new Size(1120, 680);
+        MinimumSize = new Size(960, 560);
+        Controls.Add(tlpDecks);
+        Controls.Add(lblTelemetry);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "YMH 219 — Voice & Speech Studio";
+        Text = "YMH 219 — Voice & Speech Mastering Console";
         Load += MainForm_Load;
         FormClosing += MainForm_FormClosing;
 
-        pnlWorkspace.ResumeLayout(false);
-        splitAna.Panel1.ResumeLayout(false);
-        splitAna.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)splitAna).EndInit();
-        splitAna.ResumeLayout(false);
-        cardTts.ResumeLayout(false);
+        tlpDecks.ResumeLayout(false);
+        deckTts.ResumeLayout(false);
         pnlTtsButonlar.ResumeLayout(false);
-        cardStt.ResumeLayout(false);
+        deckStt.ResumeLayout(false);
         pnlSttButonlar.ResumeLayout(false);
         ResumeLayout(false);
     }
